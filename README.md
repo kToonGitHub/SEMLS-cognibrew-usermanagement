@@ -1,4 +1,4 @@
-# SWARCH – User Management Service
+# Cognibrew – User Management Service
 
 This Docker Compose stack deploys the **User Management Service** (two instances), a **PostgreSQL** database, a **schema initializer** (`db-init`), and a **PgBouncer** connection pooler. It exposes **REST** and **gRPC** endpoints and integrates with **RabbitMQ** via the `AMQP_URL` setting.
 
@@ -8,13 +8,13 @@ This Docker Compose stack deploys the **User Management Service** (two instances
 
 | Service                    | Purpose                                   | Ports (Host → Container)                   |
 |----------------------------|-------------------------------------------|--------------------------------------------|
-| `swarch-usermanagement-1`  | User service instance #1 (REST/gRPC)      | `5001:5001` (REST), `50051:50051` (gRPC)   |
-| `swarch-usermanagement-2`  | User service instance #2 (REST/gRPC)      | `5002:5001` (REST), `50052:50051` (gRPC)   |
+| `semls-usermanagement-1`  | User service instance #1 (REST/gRPC)      | `5001:5001` (REST), `50051:50051` (gRPC)   |
+| `semls-usermanagement-2`  | User service instance #2 (REST/gRPC)      | `5002:5001` (REST), `50052:50051` (gRPC)   |
 | `postgres`                 | Primary database                          | `5433:5432`                                |
 | `db-init`                  | One-time DB schema/data initializer       | —                                          |
 | `pgbouncer`                | PostgreSQL connection pooler              | `6432:6432`                                |
 
-> **Network:** All services run on the external Docker network `swarch-project`.
+> **Network:** All services run on the external Docker network `cognibrew`.
 
 > **Volumes:**  
 > - `postgres_data` → persists PostgreSQL data
@@ -24,9 +24,9 @@ This Docker Compose stack deploys the **User Management Service** (two instances
 ## Prerequisites
 
 1. **External network**  
-   Ensure `swarch-project` exists (if not, create it once):
+   Ensure `cognibrew` exists (if not, create it once):
 ```bash
-docker network create swarch-project
+docker network create cognibrew
 ```
 
 2. **PgBouncer config files** (mounted by the `pgbouncer` service):
@@ -45,8 +45,8 @@ docker network create swarch-project
 ### Database (via PgBouncer)
 - `DB_HOST=pgbouncer`
 - `DB_PORT=6432`
-- `DB_USER=swarch`, `DB_PASSWORD=swarch2025`
-- `DB_DATABASE=swarch_project`
+- `DB_USER=semls`, `DB_PASSWORD=semls2026`
+- `DB_DATABASE=cognibrew_project`
 
 ### ID encoding
 - `ENCODE_ID_KEY`, `ENCODE_ID_IV`
@@ -115,10 +115,10 @@ curl -f http://localhost:5002/health && echo "UM #2 OK"
 
 ## Integration with Kong
 
-- Register targets using **service DNS names** on `swarch-project` network:
-  - `swarch-usermanagement-1:5001` (REST)
-  - `swarch-usermanagement-2:5001` (REST)
-  - `swarch-usermanagement-1:50051` / `swarch-usermanagement-2:50051` (gRPC)
+- Register targets using **service DNS names** on `cognibrew` network:
+  - `semls-usermanagement-1:5001` (REST)
+  - `semls-usermanagement-2:5001` (REST)
+  - `semls-usermanagement-1:50051` / `semls-usermanagement-2:50051` (gRPC)
 - Create Kong **Service** and **Route** for REST and/or gRPC traffic.
 
 ---
@@ -127,8 +127,8 @@ curl -f http://localhost:5002/health && echo "UM #2 OK"
 
 - Check logs:
 ```bash
-docker logs swarch-usermanagement-1 --tail=200
-docker logs swarch-usermanagement-2 --tail=200
+docker logs semls-usermanagement-1 --tail=200
+docker logs semls-usermanagement-2 --tail=200
 ```
 - Verify PgBouncer and DB connectivity.
 - Ensure RabbitMQ is reachable at `rabbitmq:5672`.
