@@ -1,0 +1,161 @@
+version: "3.8"
+
+services:
+  usermanagement-1:
+    build: .
+    container_name: usermanagement-1
+    restart: unless-stopped
+    environment:
+      JWT_SECRET_KEY: "5hSUiLqYu5jnTy2EG4JOLLCOTfgjzQ3NAeSCEPPyhO2ECLOTZSy2jX16uRrAOlSk5kqP6NLoa5X8fFKwAOuvGLhqBKbrMI9l2C2WFLKum8nfjolsynuTDEItZn7xWkaw41flM9OLFWuXhsoH2WWu7kETs6l1YIj0rjxqMU0YU7QSRDjlhh8Mek7oICFa8FhvFchPrzUwXAcG6krjkrujUmIjTFB2Pb1jytVZjTuyWpL3qmi51p57sR2OPeH67M3NHPKEypZoviC79iDVbA9kwf4JqJyUsaDhgWUJRD3l8CPPlsasiDHFN4jKpBj9CJzoMRAZ935xKM4r9RHRVhib96fmW4dZCrsD3fzQ95TCDW6bi39f1traglvzjfC919ReBQk57ZqEhViKpKm0uiBB1pbrKifs9r9LoZamE7FFZAYsbyvTJihg4CpKIRgoDfV28Zy4bv9zstWxCzoPhlae529pGXA6AorUwpbdBTV9OZRS9xyHFHWMAHTuLmiSeuzr"
+      JWT_ISSUER: "semls-app-group"
+      JWT_AUDIENCE: "semls-app-audience"
+      JWT_ALGORITHMS: "HS256"
+      JWT_ACCESS_TTL_MINUTES: "120"
+
+      DB_USER: "semls"
+      DB_PASSWORD: "semls2026"
+      DB_HOST: "usermanagement-pgbouncer"
+      DB_PORT: "6432"
+      DB_DATABASE: "cognibrew_project"
+
+      ENCODE_ID_KEY: "2l1agpomAa6WWtNhaKE6e31ZlAz4DsME"
+      ENCODE_ID_IV: "POjUqMS9iZogH2llb28NqhCH1Rv7uB12"
+
+      REST_PORT: "5001"
+      GRPC_PORT: "50051"
+      GRPC_MAX_WORKERS: "10"
+
+      AMQP_URL: "amqp://guest:guest@cognibrew-rabbitmq:5672/"
+      RMQ_EXCHANGE: "user.events"
+      OUTBOX_BATCH: "100"
+      OUTBOX_POLL_MS: "30000"
+      COMMANDS_EXCHANGE: "user.commands"
+      REPUBLISH_RK: "user.republish"
+      REPUBLISH_Q: "user.republish.q"
+      PREFETCH: "1"
+    ports:
+      - "60080:5001"
+      - "61080:50051"
+    depends_on:
+      usermanagement-pgbouncer:
+        condition: service_started
+      usermanagement-db-init:
+        condition: service_completed_successfully
+    networks:
+      - cognibrew
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://usermanagement-1:5001/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  usermanagement-2:
+    build: .
+    container_name: usermanagement-2
+    restart: unless-stopped
+    environment:
+      JWT_SECRET_KEY: "5hSUiLqYu5jnTy2EG4JOLLCOTfgjzQ3NAeSCEPPyhO2ECLOTZSy2jX16uRrAOlSk5kqP6NLoa5X8fFKwAOuvGLhqBKbrMI9l2C2WFLKum8nfjolsynuTDEItZn7xWkaw41flM9OLFWuXhsoH2WWu7kETs6l1YIj0rjxqMU0YU7QSRDjlhh8Mek7oICFa8FhvFchPrzUwXAcG6krjkrujUmIjTFB2Pb1jytVZjTuyWpL3qmi51p57sR2OPeH67M3NHPKEypZoviC79iDVbA9kwf4JqJyUsaDhgWUJRD3l8CPPlsasiDHFN4jKpBj9CJzoMRAZ935xKM4r9RHRVhib96fmW4dZCrsD3fzQ95TCDW6bi39f1traglvzjfC919ReBQk57ZqEhViKpKm0uiBB1pbrKifs9r9LoZamE7FFZAYsbyvTJihg4CpKIRgoDfV28Zy4bv9zstWxCzoPhlae529pGXA6AorUwpbdBTV9OZRS9xyHFHWMAHTuLmiSeuzr"
+      JWT_ISSUER: "semls-app-group"
+      JWT_AUDIENCE: "semls-app-audience"
+      JWT_ALGORITHMS: "HS256"
+      JWT_ACCESS_TTL_MINUTES: "120"
+
+      DB_USER: "semls"
+      DB_PASSWORD: "semls2026"
+      DB_HOST: "usermanagement-pgbouncer"
+      DB_PORT: "6432"
+      DB_DATABASE: "cognibrew_project"
+
+      ENCODE_ID_KEY: "2l1agpomAa6WWtNhaKE6e31ZlAz4DsME"
+      ENCODE_ID_IV: "POjUqMS9iZogH2llb28NqhCH1Rv7uB12"
+
+      REST_PORT: "5001"
+      GRPC_PORT: "50051"
+      GRPC_MAX_WORKERS: "10"
+
+      AMQP_URL: "amqp://guest:guest@cognibrew-rabbitmq:5672/"
+      RMQ_EXCHANGE: "user.events"
+      OUTBOX_BATCH: "100"
+      OUTBOX_POLL_MS: "30000"
+      COMMANDS_EXCHANGE: "user.commands"
+      REPUBLISH_RK: "user.republish"
+      REPUBLISH_Q: "user.republish.q"
+      PREFETCH: "1"
+    ports:
+      - "60081:5001"
+      - "61081:50051"
+    depends_on:
+      usermanagement-pgbouncer:
+        condition: service_started
+      usermanagement-db-init:
+        condition: service_completed_successfully
+    networks:
+      - cognibrew
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://usermanagement-2:5001/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  usermanagement-pg:
+    image: postgres:13.22-trixie
+    container_name: usermanagement-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "semls"
+      POSTGRES_PASSWORD: "semls2026"
+      POSTGRES_DB: "cognibrew_project"
+    volumes:
+      - usermanagement_postgres_data:/var/lib/postgresql/data
+    networks:
+      - cognibrew
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U semls -d cognibrew_project"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  usermanagement-db-init:
+    build:
+      context: .
+      dockerfile: init-db/Dockerfile
+    # This service depends on 'db' just starting
+    depends_on:
+      usermanagement-pg:
+        condition: service_healthy
+    # Pass the database connection details as environment variables
+    environment:
+      POSTGRES_HOST: usermanagement-pg
+      POSTGRES_USER: "semls"
+      POSTGRES_PASSWORD: "semls2026"
+      POSTGRES_DB: "cognibrew_project"
+    networks:
+      - cognibrew
+
+  usermanagement-pgbouncer:
+    image: edoburu/pgbouncer:v1.24.1-p1
+    container_name: usermanagement-pgbouncer
+    restart: unless-stopped
+    networks:
+      - cognibrew
+    volumes:
+      - ./pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./userlist.txt:/etc/pgbouncer/userlist.txt:ro
+    depends_on:
+      usermanagement-db-init:
+        condition: service_completed_successfully
+      usermanagement-pg:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "pgbouncer", "--version"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    command: ["pgbouncer", "/etc/pgbouncer/pgbouncer.ini"]
+
+volumes:
+  usermanagement_postgres_data:
+
+networks:
+  cognibrew:
+    external: true

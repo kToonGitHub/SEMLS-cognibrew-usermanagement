@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package user.v1;
+
+// ข้อความคำขอ
+message GetUserRequest {
+  string id = 1; // รหัสผู้ใช้ (key)
+}
+
+// โมเดลผู้ใช้
+message User {
+  string id = 1;
+  string name = 2;
+  string surname = 3;
+  string email = 4;
+  string role = 5;
+}
+
+// สำหรับดึงผู้ใช้หลายคน
+message BatchGetUsersRequest {
+  repeated string ids = 1;
+}
+
+message BatchGetUsersResponse {
+  repeated User users = 1;
+  repeated string not_found_ids = 2;
+}
+
+// Service ให้ดึงข้อมูลผู้ใช้จาก id
+service UserManagementService {
+  rpc GetUser(GetUserRequest) returns (User);
+  rpc BatchGetUsers(BatchGetUsersRequest) returns (BatchGetUsersResponse);
+}

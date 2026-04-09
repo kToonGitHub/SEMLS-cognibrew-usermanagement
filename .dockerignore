@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.so
+
+# Environments
+.env
+.venv/
+venv/
+ENV/
+
+# OS / tooling
+.DS_Store
+.git/
+.gitignore
+
+# Build artifacts
+dist/
+build/
