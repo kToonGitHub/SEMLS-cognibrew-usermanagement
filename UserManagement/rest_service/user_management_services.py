@@ -2,6 +2,7 @@
 
 import atexit
 from flask import Flask, jsonify, request, g
+from flask_cors import CORS
 import jwt
 from jwt import ExpiredSignatureError, InvalidTokenError
 from functools import wraps
@@ -19,6 +20,7 @@ dotenv.load_dotenv(dotenv_path="./UserManagement/.env")
 
 def create_app():
     app = Flask(__name__)
+    CORS(app)
     app.config['JWT_SECRET_KEY']=os.getenv('JWT_SECRET_KEY','DEFAULT-SECRET-KEY')
     app.config['JWT_ISSUER']=os.getenv('JWT_ISSUER','DEFAULT-ISSUER')
     app.config['JWT_AUDIENCE']=os.getenv('JWT_AUDIENCE','DEFAULT-AUDIENCE')
